@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>منصة إتقان علوم الأرض والفضاء</title>
+  <style>
+    :root {
+      --bg: #090b0f;
+      --surface: #12151d;
+      --surface-2: #191d28;
+      --gold: #f2b705;
+      --gold-2: #ffd54f;
+      --gold-soft: rgba(242, 183, 5, 0.15);
+      --text: #f5f7fb;
+      --muted: #9aa4b8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --line: rgba(255, 255, 255, 0.09);
+      --gold-line: rgba(242, 183, 5, 0.34);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #181e2e 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 92px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 15;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px;
+      background: rgba(14, 17, 24, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mini { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold));
+      color: #0d0f14; font-weight: 900;
+      display: grid; place-items: center; font-size: 1.05rem;
+    }
+    .brand-mini .t { font-weight: 900; font-size: 0.98rem; }
+    .brand-mini .s { font-size: 0.72rem; color: var(--muted); }
+    .pill-gold {
+      background: var(--gold-soft); color: var(--gold);
+      border: 1px solid var(--gold-line);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      white-space: nowrap;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .hero-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .hero-title { margin: 0; font-size: 1.24rem; font-weight: 900; }
+    .hero-sub { color: var(--muted); font-size: 0.82rem; margin-top: 4px; line-height: 1.5; }
+    .ring {
+      width: 74px; height: 74px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: conic-gradient(var(--gold) var(--pct, 0%), #252a36 0);
+      position: relative;
+    }
+    .ring::before {
+      content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--surface);
+    }
+    .ring span { position: relative; font-weight: 900; font-size: 0.94rem; color: var(--gold); direction: ltr; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .mini-stat {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 8px; text-align: center;
+    }
+    .mini-stat .n { font-size: 1.15rem; font-weight: 900; direction: ltr; }
+    .mini-stat .l { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .cta-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      width: 100%; text-align: right; cursor: pointer;
+      background: linear-gradient(135deg, #ffd54f, #d89b00);
+      color: #0d0f14; border: none; border-radius: 18px; padding: 16px;
+      margin-bottom: 12px; font-weight: 900;
+    }
+    .cta-banner .sub { font-size: 0.82rem; opacity: 0.88; font-weight: 700; margin-top: 3px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 2px 10px; }
+    .sec-head h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+    .link-gold { background: none; border: none; color: var(--gold); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .lesson-item {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 16px; padding: 14px; margin-bottom: 10px; cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .lesson-item:hover { border-color: var(--gold-line); }
+    .lesson-ico {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: var(--surface-2); color: var(--gold); border: 1px solid var(--gold-line);
+      display: grid; place-items: center; font-weight: 900; flex-shrink: 0; font-size: 1.1rem;
+    }
+    .lesson-body { flex: 1; min-width: 0; }
+    .lesson-title { font-weight: 800; font-size: 0.98rem; line-height: 1.4; }
+    .lesson-meta { color: var(--muted); font-size: 0.8rem; margin-top: 3px; line-height: 1.45; }
+    .bar { height: 7px; border-radius: 999px; background: #252a36; overflow: hidden; margin-top: 8px; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #d89b00, var(--gold-2)); }
+    .pct-label { font-weight: 900; color: var(--gold); direction: ltr; flex-shrink: 0; }
+    .q-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--surface-2); color: var(--muted); direction: ltr; }
+    .badge.warn { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-line); }
+    .q-prompt { font-size: 1.12rem; font-weight: 800; line-height: 1.68; margin: 10px 0 16px; }
+    .opts { display: grid; gap: 10px; }
+    .opt {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: right;
+      background: var(--surface-2); color: var(--text); border: 1.5px solid var(--line);
+      border-radius: 14px; padding: 14px; font-size: 0.98rem; font-weight: 600; cursor: pointer;
+    }
+    .opt .ltr {
+      width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,0.06);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.88rem; flex-shrink: 0;
+    }
+    .opt.ok { border-color: var(--ok); background: rgba(34, 197, 94, 0.16); }
+    .opt.bad { border-color: var(--err); background: rgba(239, 68, 68, 0.16); }
+    .exp-box {
+      margin-top: 14px; padding: 13px 14px; border-radius: 14px; display: none;
+      background: var(--surface-2); border: 1px solid var(--line); line-height: 1.65;
+    }
+    .exp-box.show { display: block; }
+    .exp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .btn-gold {
+      width: 100%; margin-top: 12px; border: none; border-radius: 14px;
+      padding: 14px; background: linear-gradient(135deg, var(--gold-2), var(--gold));
+      color: #0d0f14; font-weight: 900; font-size: 1rem; cursor: pointer;
+    }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 12px; padding: 8px 12px; font-weight: 700; cursor: pointer;
+    }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(14, 17, 24, 0.97); border-top: 1px solid var(--line);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav button {
+      position: relative; background: none; border: none; color: var(--muted);
+      font-size: 0.76rem; font-weight: 700; padding: 6px 4px; cursor: pointer;
+    }
+    .nav button.active { color: var(--gold); }
+    .badge-cnt {
+      position: absolute; top: 2px; left: 22%;
+      background: var(--err); color: #fff; font-size: 0.65rem;
+      min-width: 16px; height: 16px; border-radius: 999px; display: none; place-items: center;
+    }
+    .badge-cnt.show { display: grid; }
+    .hidden { display: none; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 18px 8px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand-mini">
+      <div class="logo-box">ع</div>
+      <div>
+        <div class="t">علوم الأرض والفضاء</div>
+        <div class="s">نظام الإتقان الذكي • ثالث ثانوي • صنع فهد مرضي العنزي</div>
+      </div>
+    </div>
+    <button class="btn-ghost" type="button" onclick="reshuffleCurrent()" title="إعادة ترتيب">↻</button>
+  </div>
+
+  <div class="wrap">
+    <section id="tabHome">
+      <div class="card">
+        <div class="hero-row">
+          <div>
+            <h1 class="hero-title">نسبة إتقان المنهج</h1>
+            <div class="hero-sub" id="masterCaption">0 من 26 سؤال متقن</div>
+          </div>
+          <div class="ring" id="masterRing" style="--pct:0%"><span id="masterPct">0%</span></div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="n" id="stAttempted">0</div><div class="l">محاول</div></div>
+          <div class="mini-stat"><div class="n" style="color:var(--ok)" id="stRight">0</div><div class="l">إجابات صحيحة</div></div>
+          <div class="mini-stat"><div class="n" style="color:var(--err)" id="stWrong">0</div><div class="l">إجابات خاطئة</div></div>
+        </div>
+      </div>
+
+      <button class="cta-banner" type="button" onclick="startQuiz('all', 'الاختبار الشامل')">
+        <div>
+          <div>ابدأ الاختبار الشامل</div>
+          <div class="sub">أسئلة الملخص بترتيب عشوائي + تكرار ذكي للأخطاء</div>
+        </div>
+        <span style="font-size:1.3rem">‹</span>
+      </button>
+
+      <div class="card" style="cursor:pointer" onclick="openTab('mistakes')">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div>
+            <div style="font-weight:800">المراجعة الذكية للأخطاء</div>
+            <div class="hero-sub" id="homeMistakeSub">لا توجد أخطاء غير متقنة حاليًا — ممتاز!</div>
+          </div>
+          <span class="pill-gold" id="homeReviewBtn">راجعها</span>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h2>الدروس والموضوعات (5)</h2>
+        <button class="link-gold" type="button" onclick="openTab('lessons')">عرض الكل</button>
+      </div>
+      <div id="homeLessons"></div>
+    </section>
+
+    <section id="tabLessons" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 4px">دروس المنهج</h2>
+        <div class="hero-sub">اختر درسًا لبدء اختبار مركز وتفاعلي خاص به</div>
+      </div>
+      <div id="allLessons"></div>
+    </section>
+
+    <section id="tabMistakes" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 4px">مراجعة الأخطاء</h2>
+        <div class="hero-sub">كل سؤال أخطأت فيه يبقى هنا حتى تجيب عليه مرتين متتاليتين</div>
+        <button class="btn-gold" type="button" onclick="startMistakesQuiz()">ابدأ مراجعة الأخطاء</button>
+      </div>
+      <div id="mistakesList"></div>
+    </section>
+
+    <section id="tabStats" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 4px">إحصائيات التقدم</h2>
+        <div class="hero-sub">بيانات محفوظة تلقائيًا على جهازك حتى بعد إغلاق المتصفح</div>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="n" id="statAcc">0%</div><div class="l">نسبة الدقة</div></div>
+          <div class="mini-stat"><div class="n" id="statDone">0/26</div><div class="l">الأسئلة المتقنة</div></div>
+          <div class="mini-stat"><div class="n" style="color:var(--err)" id="statErr">0</div><div class="l">إجابات خاطئة</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:0.98rem">التقدم حسب كل درس</h3>
+        <div id="statsLessons"></div>
+        <button class="btn-ghost" style="margin-top:14px;width:100%" type="button" onclick="resetAll()">تصفير التقدم بالكامل</button>
+      </div>
+    </section>
+
+    <section id="tabQuiz" class="hidden">
+      <div class="card">
+        <div class="q-top">
+          <button class="btn-ghost" type="button" onclick="openTab('home')">‹ خروج</button>
+          <span class="pill-gold" id="quizModeTitle">الاختبار الشامل</span>
+          <span class="badge" id="qCounter">1/26</span>
+        </div>
+        <div class="q-top">
+          <span class="hero-sub" id="qLessonName">الموضوع</span>
+          <span class="badge warn" id="qStatusBadge">جديد</span>
+        </div>
+        <div class="q-prompt" id="qPrompt"></div>
+        <div class="opts" id="qOpts"></div>
+        <div class="exp-box" id="qExp"></div>
+        <button class="btn-gold hidden" id="nextBtn" type="button" onclick="nextQ()">السؤال التالي</button>
+      </div>
+    </section>
+
+    <footer>جميع الحقوق محفوظة © صنع فهد مرضي العنزي</footer>
+  </div>
+
+  <nav class="nav">
+    <button id="navHome" class="active" type="button" onclick="openTab('home')">الرئيسية</button>
+    <button id="navLessons" type="button" onclick="openTab('lessons')">الدروس</button>
+    <button id="navMistakes" type="button" onclick="openTab('mistakes')">
+      <span class="badge-cnt" id="mistakesBadge">0</span>الأخطاء
+    </button>
+    <button id="navStats" type="button" onclick="openTab('stats')">الإحصائيات</button>
+  </nav>
+
+  <script>
+    const LESSONS = [
+      { id: "space", num: 1, title: "علوم الفضاء وفروعها", sub: "علوم الفضاء، علم الفلك، علم الكون، الفيزياء الفلكية", icon: "✦" },
+      { id: "rocks", num: 2, title: "المعادن والصخور", sub: "المعادن، البلورات، الصخور النارية والرسوبية والمتحولة، التراص والسمنتة", icon: "◆" },
+      { id: "earth", num: 3, title: "باطن الأرض والصهارة والبراكين", sub: "الأمواج الزلزالية، الصهارة، البراكين الدرعية، القارات", icon: "▲" },
+      { id: "stars", num: 4, title: "النجوم والمجرات", sub: "الاندماج النووي، المجرات، القزم الأسود، الثقب الأسود", icon: "★" },
+      { id: "orbits", num: 5, title: "الأقمار الصناعية والمدارات", sub: "المدار المنخفض، المتوسط، الأرضي الثابت، القطبي", icon: "◉" }
+    ];
+
+    const QUESTIONS = [
+      // 1. علوم الفضاء وفروعها
+      { id:1, l:"space", q:"بفضل التقنيات الفضائية وصل الإنسان إلى:", o:["أجرام لم تكن المناظير الفلكية كافية لدراستها","باطن اللب الداخلي للأرض","أعماق المحيطات الجوفية","تركيب البلورات في المختبر"], a:0, e:"بفضل التقنيات الفضائية وصل الإنسان إلى أجرام لم تكن المناظير الفلكية كافية لدراستها." },
+      { id:2, l:"space", q:"ما المصطلح الذي يُعرّف بأنه: «تُعنى باستكشاف الفضاء والمهمات الفضائية»؟", o:["علوم الفضاء (Space Science)","علم الفلك (Astronomy)","علم الكون (Cosmology)","الفيزياء الفلكية (Astrophysics)"], a:0, e:"علوم الفضاء (Space Science) تُعنى باستكشاف الفضاء والمهمات الفضائية." },
+      { id:3, l:"space", q:"ما المصطلح الذي يُعرّف بأنه: «العلم المعني بدراسة الأجرام السماوية»؟", o:["علم الفلك (Astronomy)","علوم الفضاء (Space Science)","علم الكون (Cosmology)","الفيزياء الفلكية (Astrophysics)"], a:0, e:"علم الفلك (Astronomy) هو العلم المعني بدراسة الأجرام السماوية." },
+      { id:4, l:"space", q:"ما المصطلح الذي يُعرّف بأنه: «دراسة نشأة الكون وتطوره»؟", o:["علم الكون (Cosmology)","علم الفلك (Astronomy)","علوم الفضاء (Space Science)","الفيزياء الفلكية (Astrophysics)"], a:0, e:"علم الكون (Cosmology) هو دراسة نشأة الكون وتطوره." },
+      { id:5, l:"space", q:"ما الفرع الذي يستخدم قوانين الفيزياء لوصف طبيعة الأجرام السماوية وأنشطتها في جميع أطوال الطيف الكهرومغناطيسي؟", o:["الفيزياء الفلكية (Astrophysics)","علم الكون (Cosmology)","علم الفلك (Astronomy)","علوم الفضاء (Space Science)"], a:0, e:"الفيزياء الفلكية (Astrophysics) فرع من علم الفلك يستخدم قوانين الفيزياء لوصف طبيعة الأجرام السماوية وأنشطتها في جميع أطوال الطيف الكهرومغناطيسي." },
+
+      // 2. المعادن والصخور
+      { id:6, l:"rocks", q:"ما تعريف المعدن؟", o:["مادة صلبة غير عضوية توجد في الطبيعة، لها تركيب كيميائي محدد وشكل بلوري ثابت","صخر ناتج عن تبخر البحار فقط","مادة عضوية ذات شكل متغير","سائل منصهر في الستار"], a:0, e:"المعدن: مادة صلبة غير عضوية توجد في الطبيعة، لها تركيب كيميائي محدد وشكل بلوري ثابت." },
+      { id:7, l:"rocks", q:"تُصنّف المعادن اعتمادًا على:", o:["خواصها الكيميائية والفيزيائية","لونها الخارجي فقط","ارتفاع مدارها","عمر النجوم"], a:0, e:"تُصنّف المعادن اعتمادًا على خواصها الكيميائية والفيزيائية." },
+      { id:8, l:"rocks", q:"ما تعريف البلورة؟", o:["جسم صلب تترتب فيه الذرات بنمط متكرر","سائل منصهر في باطن الأرض","بقايا كائنات حية متراصة","طبقة غازية حول الكواكب"], a:0, e:"البلورة جسم صلب تترتب فيه الذرات بنمط متكرر." },
+      { id:9, l:"rocks", q:"الصخور النارية تنشأ من تبرد الصهارة وتصلبها، وأساس تصنيفها:", o:["مكوناتها المعدنية وحجم بلوراتها ونسيجها","طرائق تشكلها فقط","نسبة الرطوبة فيها","سرعة دورانها"], a:0, e:"الصخور النارية تنشأ من تبرد الصهارة وتصلبها، وتُصنّف حسب مكوناتها المعدنية وحجم بلوراتها ونسيجها." },
+      { id:10, l:"rocks", q:"الصخور الرسوبية تنشأ من تصخر الرسوبيات الناتجة عن التجوية والتعرية، وأساس تصنيفها:", o:["طرائق تشكلها","حجم بلوراتها","نسيجها (متورقة وغير متورقة)","كثافتها المغناطيسية"], a:0, e:"الصخور الرسوبية تنشأ من تصخر الرسوبيات الناتجة عن التجوية والتعرية، وتُصنّف حسب طرائق تشكلها." },
+      { id:11, l:"rocks", q:"الصخور المتحولة تنشأ عندما تتعرض صخور سابقة لزيادة الضغط والحرارة والمحاليل الحرارية المائية، وأساس تصنيفها:", o:["نسيجها (متورقة وغير متورقة)","طرائق تشكلها","مكوناتها المعدنية فقط","ارتفاعها المداري"], a:0, e:"الصخور المتحولة تنشأ بتعرض صخور سابقة لزيادة الضغط والحرارة والمحاليل الحرارية المائية، وتُصنّف حسب نسيجها (متورقة وغير متورقة)." },
+      { id:12, l:"rocks", q:"ما تعريف «التراص» في عمليات تكوّن الصخور الرسوبية؟", o:["تقارب حبيبات الرسوبيات بسبب الضغط الناتج عن وزن الرسوبيات التي تعلوها","ترسّب معادن جديدة كانت ذائبة في المياه الجوفية بين الحبيبات فتربطها ببعض","انصهار قشرة الأرض","تبرد الصهارة وتصلبها"], a:0, e:"التراص: تقارب حبيبات الرسوبيات بسبب الضغط الناتج عن وزن الرسوبيات التي تعلوها." },
+      { id:13, l:"rocks", q:"ما تعريف «السمنتة» في عمليات تكوّن الصخور الرسوبية؟", o:["ترسّب معادن جديدة كانت ذائبة في المياه الجوفية بين الحبيبات الرسوبية فتربطها ببعض","تقارب حبيبات الرسوبيات بسبب وزن ما يعلوها","تفتت الصخور بالحرارة","تكون الثقب الأسود"], a:0, e:"السمنتة: ترسّب معادن جديدة كانت ذائبة في المياه الجوفية بين الحبيبات الرسوبية فتربطها ببعض." },
+
+      // 3. باطن الأرض والصهارة والبراكين
+      { id:14, l:"earth", q:"ماذا تُستعمل في تصوّر بنية الأرض الداخلية؟", o:["الأمواج الزلزالية","الأشعة فوق البنفسجية","المدارات القطبية","النيازك"], a:0, e:"تُستعمل الأمواج الزلزالية في تصوّر بنية الأرض الداخلية." },
+      { id:15, l:"earth", q:"كيف تتكوّن الصهارة؟", o:["بانصهار قشرة الأرض أو مادة الستار","بتجمد المياه الجوفية","بتراص الرسوبيات العضوية","بتبخر المحيطات"], a:0, e:"الصهارة تتكوّن بانصهار قشرة الأرض أو مادة الستار." },
+      { id:16, l:"earth", q:"ما صفة البراكين الدرعية؟", o:["قليلة الانحدار وتمتد لمسافات طويلة","شديدة الانحدار وقصيرة المدى","تتكون من الجليد فقط","تحدث في الفضاء الخارجي"], a:0, e:"البراكين الدرعية قليلة الانحدار وتمتد لمسافات طويلة." },
+      { id:17, l:"earth", q:"على ماذا تدل جيولوجية القارات وأشكالها؟", o:["على أنها كانت يومًا ما متصلة معًا","على أنها كانت تسبح في مدار ثابت","على عدم وجود ستار أرضي","على أنها نشأت من ثقب أسود"], a:0, e:"تدل جيولوجية القارات وأشكالها على أنها كانت يومًا ما متصلة معًا." },
+
+      // 4. النجوم والمجرات
+      { id:18, l:"stars", q:"ما تعريف النجم وكيف تتولد الطاقة في باطنه؟", o:["جرم غازي متألق تتولد الطاقة في باطنه بواسطة تفاعلات الاندماج النووي","جرم صخري بارد تتولد طاقته بالتراص","سحابة غبار بلا جاذبية","قمر يدور فوق خط الاستواء"], a:0, e:"النجم: جرم غازي متألق تتولد الطاقة في باطنه بواسطة تفاعلات الاندماج النووي." },
+      { id:19, l:"stars", q:"ما تعريف المجرات؟", o:["مجموعات هائلة من النجوم والغاز والغبار ترتبط معًا بفعل الجاذبية","أقمار صناعية في المدار المنخفض","بلورات معدنية متكررة","صخور نارية سطحية"], a:0, e:"المجرات مجموعات هائلة من النجوم والغاز والغبار ترتبط معًا بفعل الجاذبية." },
+      { id:20, l:"stars", q:"ما تعريف القزم الأسود؟", o:["المرحلة الأخيرة لنجم متوسط الكتلة مثل الشمس، بعد أن يبرد القزم الأبيض ويتوقف عن إصدار الضوء","بقايا نجم ضخم جدًا جاذبيته كبيرة لدرجة أن الضوء نفسه لا يفلت منه","سحابة غازية تسبق الاندماج","مدار قطبي للأقمار"], a:0, e:"القزم الأسود: المرحلة الأخيرة لنجم متوسط الكتلة مثل الشمس، بعد أن يبرد القزم الأبيض ويتوقف عن إصدار الضوء." },
+      { id:21, l:"stars", q:"ما تعريف الثقب الأسود؟", o:["بقايا نجم ضخم جدًا، جاذبيته كبيرة لدرجة أن الضوء نفسه لا يفلت منه","نجم متوسط الكتلة في بداية عمره","نوع من الصخور المتحولة","قمر صناعي للملاحة"], a:0, e:"الثقب الأسود: بقايا نجم ضخم جدًا، جاذبيته كبيرة لدرجة أن الضوء نفسه لا يفلت منه." },
+
+      // 5. الأقمار الصناعية والمدارات
+      { id:22, l:"orbits", q:"المدار المنخفض: وصفه ومثال على استخدامه:", o:["الأقرب إلى سطح الأرض — محطة الفضاء الدولية","بين المنخفض والثابت — أقمار الملاحة وتحديد المواقع (GPS)","فوق خط الاستواء — أقمار الاتصالات والأرصاد الجوية","يمر فوق القطبين — أقمار رصد الأرض وتصويرها"], a:0, e:"المدار المنخفض هو الأقرب إلى سطح الأرض ومن أمثلته محطة الفضاء الدولية." },
+      { id:23, l:"orbits", q:"المدار المتوسط: وصفه ومثال على استخدامه:", o:["بين المنخفض والثابت — أقمار الملاحة وتحديد المواقع (GPS)","الأقرب إلى سطح الأرض — محطة الفضاء الدولية","فوق خط الاستواء — أقمار الاتصالات والأرصاد الجوية","يمر فوق القطبين — أقمار رصد الأرض وتصويرها"], a:0, e:"المدار المتوسط يقع بين المنخفض والثابت ومن أمثلته أقمار الملاحة وتحديد المواقع (GPS)." },
+      { id:24, l:"orbits", q:"المدار الأرضي الثابت: وصفه ومثال على استخدامه:", o:["فوق خط الاستواء، يدور فيه القمر بسرعة دوران الأرض فيبدو ثابتًا فوق مكان واحد — أقمار الاتصالات والأرصاد الجوية","الأقرب إلى سطح الأرض — محطة الفضاء الدولية","بين المنخفض والثابت — أقمار GPS","يمر فوق القطبين — أقمار رصد الأرض وتصويرها"], a:0, e:"المدار الأرضي الثابت فوق خط الاستواء يُستخدم لأقمار الاتصالات والأرصاد الجوية." },
+      { id:25, l:"orbits", q:"المدار القطبي: وصفه ومثال على استخدامه:", o:["يمر فوق القطبين الشمالي والجنوبي — أقمار رصد الأرض وتصويرها","الأقرب إلى سطح الأرض — محطة الفضاء الدولية","بين المنخفض والثابت — أقمار GPS","فوق خط الاستواء — أقمار الاتصالات والأرصاد الجوية"], a:0, e:"المدار القطبي يمر فوق القطبين الشمالي والجنوبي ويُستخدم لأقمار رصد الأرض وتصويرها." },
+      { id:26, l:"orbits", q:"تدور الأقمار الصناعية ومحطة الفضاء حول الأرض في مدارات تختلف حسب:", o:["الارتفاع والمهمة","لون الغلاف الصخري","عدد البلورات","نوع الصهارة"], a:0, e:"الأقمار الصناعية ومحطة الفضاء تدور حول الأرض في مدارات تختلف حسب الارتفاع والمهمة." }
+    ];
+
+    const KEY = "earth_space_mastery_paper_v1";
+    let db = loadDB();
+    let queue = [];
+    let qIdx = 0;
+    let currentOpts = [];
+    let locked = false;
+    let currentMode = { scope: "all", label: "الاختبار الشامل" };
+
+    function calcPct(mastered, total) {
+      const m = Number(mastered) || 0;
+      const t = Number(total) || 0;
+      if (t <= 0) return 0;
+      return Math.max(0, Math.min(100, Math.round((m / t) * 100)));
+    }
+
+    function defaultDB() { return { streak: {}, right: 0, wrong: 0, mistakes: {} }; }
+    function loadDB() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEY) || "{}");
+        return {
+          streak: parsed && typeof parsed.streak === "object" ? parsed.streak : {},
+          right: Number(parsed.right) || 0,
+          wrong: Number(parsed.wrong) || 0,
+          mistakes: parsed && typeof parsed.mistakes === "object" ? parsed.mistakes : {}
+        };
+      } catch { return defaultDB(); }
+    }
+    function saveDB() {
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+    }
+    function shuffle(a) {
+      const c = a.slice();
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+
+    function openTab(name) {
+      ["home","lessons","mistakes","stats","quiz"].forEach(t => {
+        document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== name);
+      });
+      ["home","lessons","mistakes","stats"].forEach(t => {
+        document.getElementById("nav" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === name);
+      });
+      renderAll();
+    }
+
+    function renderLessonsInto(elId, showShortMeta) {
+      document.getElementById(elId).innerHTML = LESSONS.map(l => {
+        const qs = QUESTIONS.filter(q => q.l === l.id);
+        const mastered = qs.filter(q => (Number(db.streak[q.id]) || 0) >= 2).length;
+        const pct = calcPct(mastered, qs.length);
+        return `
+          <div class="lesson-item" onclick="startQuiz('${l.id}','الدرس ${l.num}: ${l.title}')">
+            <div class="lesson-ico">${l.icon}</div>
+            <div class="lesson-body">
+              <div class="lesson-title">${showShortMeta ? l.title : "الدرس " + l.num + " — " + l.title}</div>
+              <div class="lesson-meta">${showShortMeta ? mastered + " من " + qs.length + " متقن" : l.sub}</div>
+              <div class="bar"><i style="width:${pct}%"></i></div>
+            </div>
+            <span class="pct-label">${pct}%</span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      const total = QUESTIONS.length;
+      const mastered = QUESTIONS.filter(q => (Number(db.streak[q.id]) || 0) >= 2).length;
+      const pct = calcPct(mastered, total);
+      const attempts = (Number(db.right) || 0) + (Number(db.wrong) || 0);
+      const acc = attempts > 0 ? calcPct(db.right, attempts) : 0;
+      const errIds = Object.keys(db.mistakes || {}).map(Number).filter(id => QUESTIONS.some(q => q.id === id));
+
+      document.getElementById("masterRing").style.setProperty("--pct", pct + "%");
+      document.getElementById("masterPct").textContent = pct + "%";
+      document.getElementById("masterCaption").textContent = `${mastered} من ${total} سؤال متقن`;
+      document.getElementById("stAttempted").textContent = attempts;
+      document.getElementById("stRight").textContent = db.right;
+      document.getElementById("stWrong").textContent = db.wrong;
+      document.getElementById("statAcc").textContent = acc + "%";
+      document.getElementById("statDone").textContent = `${mastered}/${total}`;
+      document.getElementById("statErr").textContent = db.wrong;
+
+      const badge = document.getElementById("mistakesBadge");
+      badge.textContent = errIds.length;
+      badge.classList.toggle("show", errIds.length > 0);
+      document.getElementById("homeMistakeSub").textContent = errIds.length
+        ? `لديك ${errIds.length} سؤال يحتاج إتقان (مرتين متتاليتين)`
+        : "لا توجد أخطاء غير متقنة حاليًا — ممتاز!";
+      document.getElementById("homeReviewBtn").classList.toggle("hidden", errIds.length === 0);
+
+      renderLessonsInto("homeLessons", true);
+      renderLessonsInto("allLessons", false);
+
+      document.getElementById("statsLessons").innerHTML = LESSONS.map(l => {
+        const qs = QUESTIONS.filter(q => q.l === l.id);
+        const m = qs.filter(q => (Number(db.streak[q.id]) || 0) >= 2).length;
+        const p = calcPct(m, qs.length);
+        return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:0.86rem"><span>${l.title}</span><span style="direction:ltr">${p}% (${m}/${qs.length})</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
+      }).join("");
+
+      document.getElementById("mistakesList").innerHTML = errIds.length
+        ? errIds.map(id => {
+            const q = QUESTIONS.find(x => x.id === id);
+            if (!q) return "";
+            const s = Number(db.streak[id]) || 0;
+            return `<div class="card"><div class="q-top"><span class="badge warn">الإتقان ${s} من 2</span></div><div style="font-weight:800;margin-bottom:6px">${q.q}</div><div style="color:var(--gold);font-size:0.9rem">الإجابة الصحيحة: ${q.o[q.a]}</div></div>`;
+          }).join("")
+        : `<div class="card" style="color:var(--muted)">لا توجد أخطاء مسجلة حاليًا.</div>`;
+    }
+
+    function startQuiz(scope, label) {
+      currentMode = { scope, label };
+      const pool = scope === "all" ? QUESTIONS : QUESTIONS.filter(q => q.l === scope);
+      queue = shuffle(pool);
+      qIdx = 0;
+      document.getElementById("quizModeTitle").textContent = label;
+      openTab("quiz");
+      drawQ();
+    }
+
+    function startMistakesQuiz() {
+      const ids = Object.keys(db.mistakes || {}).map(Number);
+      const pool = QUESTIONS.filter(q => ids.includes(q.id));
+      if (!pool.length) { openTab("mistakes"); return; }
+      currentMode = { scope: "mistakes", label: "مراجعة الأخطاء" };
+      queue = shuffle(pool);
+      qIdx = 0;
+      document.getElementById("quizModeTitle").textContent = "مراجعة الأخطاء";
+      openTab("quiz");
+      drawQ();
+    }
+
+    function reshuffleCurrent() {
+      if (document.getElementById("tabQuiz").classList.contains("hidden")) return;
+      if (currentMode.scope === "mistakes") startMistakesQuiz();
+      else startQuiz(currentMode.scope, currentMode.label);
+    }
+
+    function drawQ() {
+      locked = false;
+      const q = queue[qIdx % queue.length];
+      const l = LESSONS.find(x => x.id === q.l);
+      const s = Number(db.streak[q.id]) || 0;
+      document.getElementById("qCounter").textContent = `${(qIdx % queue.length) + 1}/${queue.length}`;
+      document.getElementById("qLessonName").textContent = l ? l.title : "";
+      document.getElementById("qStatusBadge").textContent = s === 0 ? "جديد" : `قيد المراجعة (${s}/2)`;
+      document.getElementById("qPrompt").textContent = q.q;
+      document.getElementById("qExp").className = "exp-box";
+      document.getElementById("qExp").innerHTML = "";
+      document.getElementById("nextBtn").classList.add("hidden");
+
+      currentOpts = shuffle(q.o.map((txt, idx) => ({ txt, ok: idx === q.a })));
+      const letters = ["أ", "ب", "ج", "د"];
+      document.getElementById("qOpts").innerHTML = currentOpts.map((opt, i) => `
+        <button class="opt" type="button" onclick="pickOpt(${i}, this)">
+          <span class="ltr">${letters[i]}</span>
+          <span>${opt.txt}</span>
+        </button>`).join("");
+    }
+
+    function pickOpt(i, btn) {
+      if (locked) return;
+      locked = true;
+      const q = queue[qIdx % queue.length];
+      const opt = currentOpts[i];
+      const btns = [...document.querySelectorAll("#qOpts .opt")];
+      btns.forEach((b, idx) => { if (currentOpts[idx].ok) b.classList.add("ok"); });
+
+      const exp = document.getElementById("qExp");
+      if (opt.ok) {
+        db.right += 1;
+        db.streak[q.id] = (Number(db.streak[q.id]) || 0) + 1;
+        if (db.streak[q.id] >= 2) delete db.mistakes[q.id];
+        exp.innerHTML = `<div class="exp-head"><strong style="color:var(--ok)">إجابة صحيحة!</strong><span class="badge warn">الإتقان الآن ${db.streak[q.id]} من 2</span></div><div>${q.e}</div>`;
+      } else {
+        btn.classList.add("bad");
+        db.wrong += 1;
+        db.streak[q.id] = 0;
+        db.mistakes[q.id] = true;
+        exp.innerHTML = `<div class="exp-head"><strong style="color:var(--err)">إجابة خاطئة — ستُعاد عليك تلقائيًا.</strong><span class="badge warn">الإتقان الآن 0/2</span></div><div>${q.e}</div>`;
+      }
+      exp.classList.add("show");
+      document.getElementById("nextBtn").classList.remove("hidden");
+      saveDB();
+      renderAll();
+    }
+
+    function nextQ() {
+      qIdx += 1;
+      if (qIdx >= queue.length) queue = shuffle(queue);
+      drawQ();
+    }
+
+    function resetAll() {
+      db = defaultDB();
+      saveDB();
+      renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
