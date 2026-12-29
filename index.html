@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>منصة إتقان علوم الأرض والفضاء</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #131722;
+      --card-2: #191f2e;
+      --gold: #e5b84b;
+      --gold-soft: rgba(229, 184, 75, 0.16);
+      --text: #f5f7fb;
+      --muted: #9aa4b8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #181e2f 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 92px;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 18px 16px 28px; }
+    header {
+      text-align: center;
+      padding: 18px 14px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--gold); }
+    .credit { margin-top: 6px; font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat .num { font-size: 1.15rem; font-weight: 800; color: var(--gold); }
+    .stat .lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .dots { display: inline-flex; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #2c3448; }
+    .dot.on { background: var(--gold); }
+    .q-text { font-size: 1.08rem; font-weight: 700; line-height: 1.6; margin-bottom: 14px; }
+    .options { display: grid; gap: 10px; }
+    .opt {
+      width: 100%;
+      text-align: right;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .opt:hover { border-color: rgba(229, 184, 75, 0.55); }
+    .opt.correct { border-color: var(--ok); background: rgba(34, 197, 94, 0.15); }
+    .opt.wrong { border-color: var(--err); background: rgba(239, 68, 68, 0.15); }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.45); }
+    .feedback.err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #121318; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .mistakes-list { display: grid; gap: 10px; }
+    .m-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .m-item .q { font-weight: 700; margin-bottom: 6px; }
+    .m-item .a { color: var(--gold); font-size: 0.9rem; }
+    .nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(15, 19, 29, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav button {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.82rem; font-weight: 700; padding: 6px 10px; cursor: pointer;
+    }
+    .nav button.active { color: var(--gold); }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>منصة إتقان علوم الأرض والفضاء</h1>
+      <div class="credit">صنع فهد مرضي العنزي</div>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><div class="num" id="stMastered">0</div><div class="lbl">متقن</div></div>
+      <div class="stat"><div class="num" id="stAnswered">0</div><div class="lbl">محاولات</div></div>
+      <div class="stat"><div class="num" id="stAcc">0%</div><div class="lbl">الدقة</div></div>
+      <div class="stat"><div class="num" id="stErrors">0</div><div class="lbl">أخطاء</div></div>
+    </section>
+
+    <section id="viewQuiz">
+      <div class="card">
+        <div class="topics" id="topicChips"></div>
+        <div class="q-meta">
+          <span id="qTopic">الموضوع</span>
+          <span class="dots" title="الإتقان يتطلب إجابتين صحيحتين متتاليتين">
+            <span class="dot" id="dot1"></span>
+            <span class="dot" id="dot2"></span>
+          </span>
+        </div>
+        <div class="q-text" id="qText"></div>
+        <div class="options" id="optionsBox"></div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="actions">
+          <button class="btn btn-gold" id="nextBtn" onclick="nextQuestion()">السؤال التالي</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewMistakes" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 12px;font-size:1.1rem;color:var(--gold);">مراجعة الأخطاء</h2>
+        <div class="mistakes-list" id="mistakesBox"></div>
+      </div>
+    </section>
+
+    <section id="viewSettings" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:1.1rem;color:var(--gold);">إدارة التقدم</h2>
+        <p style="color:var(--muted);line-height:1.7;margin:0 0 14px;">
+          يُعتبر السؤال متقنًا بعد إجابتين صحيحتين متتاليتين. يتم حفظ تقدمك تلقائيًا على هذا المتصفح.
+        </p>
+        <div class="actions">
+          <button class="btn btn-ghost" onclick="resetProgress()">تصفير التقدم بالكامل</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>صنع فهد مرضي العنزي — علوم الأرض والفضاء (الصف الثالث ثانوي)</footer>
+  </div>
+
+  <nav class="nav">
+    <button id="navQuiz" class="active" onclick="switchTab('quiz')">الاختبار</button>
+    <button id="navMistakes" onclick="switchTab('mistakes')">الأخطاء</button>
+    <button id="navSettings" onclick="switchTab('settings')">الإعدادات</button>
+  </nav>
+
+  <script>
+    const BANK = [
+      { id: 1, topic: "علوم الفضاء وفروعها", q: "ما العلم المعني باستكشاف الفضاء والمهمات الفضائية؟", opts: ["علوم الفضاء", "علم الكون", "الجيولوجيا", "الأرصاد"], ans
