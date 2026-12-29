@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>منصة إتقان علوم الأرض والفضاء</title>
+  <style>
+    :root {
+      --bg: #07080c;
+      --card: #10141e;
+      --card-2: #171d2b;
+      --gold: #f0c24b;
+      --gold-dark: #c99722;
+      --gold-soft: rgba(240, 194, 75, 0.14);
+      --text: #f8fafc;
+      --muted: #9aa4b8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --border: rgba(240, 194, 75, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #171d2d 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 92px;
+    }
+    .container { max-width: 780px; margin: 0 auto; padding: 16px 14px 28px; }
+    header {
+      text-align: center;
+      padding: 18px 14px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.38rem;
+      color: var(--gold);
+      font-weight: 800;
+      text-shadow: 0 2px 0 #000;
+    }
+    .credit {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat .num { font-size: 1.18rem; font-weight: 800; color: var(--gold); }
+    .stat .lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .progress-wrap {
+      background: #141926;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-soft);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+      transition: width 0.25s ease;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      border: 1.5px solid var(--border-soft);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 800;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .dots { display: inline-flex; gap: 6px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: #2c3448; border: 1px solid rgba(255,255,255,0.12); }
+    .dot.on { background: var(--gold); border-color: #fff3c4; }
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+    .options { display: grid; gap: 10px; }
+    .opt {
+      width: 100%;
+      text-align: right;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .opt:active { transform: scale(0.99); }
+    .opt.correct { border-color: var(--ok); background: rgba(34, 197, 94, 0.16); color: #dcfce7; }
+    .opt.wrong { border-color: var(--err); background: rgba(239, 68, 68, 0.16); color: #fee2e2; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.5); }
+    .feedback.err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.5); }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn {
+      flex: 1;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #0b0d12;
+      border: 2px solid #ffe08a;
+    }
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .mistakes-list { display: grid; gap: 10px; }
+    .m-item {
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .m-item .q { font-weight: 700; margin-bottom: 6px; line-height: 1.5; }
+    .m-item .a { color: var(--gold); font-size: 0.9rem; font-weight: 700; }
+    .m-item .e { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(11, 14, 22, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .nav button.active { color: var(--gold); }
+    footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 18px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>منصة إتقان علوم الأرض والفضاء</h1>
+      <div class="credit">صنع فهد مرضي العنزي</div>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><div class="num" id="stMastered">0</div><div class="lbl">متقن</div></div>
+      <div class="stat"><div class="num" id="stAnswered">0</div><div class="lbl">محاولات</div></div>
+      <div class="stat"><div class="num" id="stAcc">0%</div><div class="lbl">الدقة</div></div>
+      <div class="stat"><div class="num" id="stErrors">0</div><div class="lbl">أخطاء</div></div>
+    </section>
+
+    <div class="progress-wrap" aria-label="نسبة الإتقان">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section id="viewQuiz">
+      <div class="card">
+        <div class="topics" id="topicChips"></div>
+        <div class="q-meta">
+          <span id="qTopic">الموضوع</span>
+          <span class="dots" title="الإتقان يتطلب إجابتين صحيحتين متتاليتين">
+            <span class="dot" id="dot1"></span>
+            <span class="dot" id="dot2"></span>
+          </span>
+        </div>
+        <div class="q-text" id="qText"></div>
+        <div class="options" id="optionsBox"></div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="actions">
+          <button class="btn btn-gold" id="nextBtn" type="button">السؤال التالي</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewMistakes" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 12px;font-size:1.1rem;color:var(--gold);">مراجعة الأخطاء</h2>
+        <div class="mistakes-list" id="mistakesBox"></div>
+      </div>
+    </section>
+
+    <section id="viewSettings" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:1.1rem;color:var(--gold);">إدارة التقدم</h2>
+        <p style="color:var(--muted);line-height:1.7;margin:0 0 14px;">
+          يُعتبر السؤال متقنًا بعد إجابتين صحيحتين متتاليتين. يتم حفظ تقدمك تلقائيًا على هذا المتصفح.
+        </p>
+        <div class="actions">
+          <button class="btn btn-ghost" id="resetBtn" type="button">تصفير التقدم بالكامل</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>صنع فهد مرضي العنزي — علوم الأرض والفضاء (الصف الثالث ثانوي)</footer>
+  </div>
+
+  <nav class="nav">
+    <button id="navQuiz" class="active" type="button">الاختبار</button>
+    <button id="navMistakes" type="button">الأخطاء</button>
+    <button id="navSettings" type="button">الإعدادات</button>
+  </nav>
+
+  <script>
+    const BANK = [
+      { id: 1, topic: "علوم الفضاء وفروعها", q: "ما العلم المعني باستكشاف الفضاء والمهمات الفضائية؟", opts: ["علوم الفضاء", "علم الكون", "الجيولوجيا", "الأرصاد"], ans: 0, exp: "علوم الفضاء تُعنى باستكشاف الفضاء والمهمات الفضائية." },
+      { id: 2, topic: "علوم الفضاء وفروعها", q: "ما العلم المعني بدراسة الأجرام السماوية؟", opts: ["علم الفلك", "المعادن", "التعرية", "السمنتة"], ans: 0, exp: "علم الفلك هو العلم المعني بدراسة الأجرام السماوية." },
+      { id: 3, topic: "علوم الفضاء وفروعها", q: "ما الفرع الذي يدرس نشأة الكون وتطوره؟", opts: ["علم الكون", "علم الصخور", "المساحة", "الهيدرولوجيا"], ans: 0, exp: "علم الكون يدرس نشأة الكون وتطوره." },
+      { id: 4, topic: "علوم الفضاء وفروعها", q: "أي فرع يستخدم قوانين الفيزياء لوصف طبيعة الأجرام السماوية؟", opts: ["الفيزياء الفلكية", "علم الحفريات", "الجغرافيا", "المناخ"], ans: 0, exp: "الفيزياء الفلكية تستخدم قوانين الفيزياء لوصف الأجرام السماوية وأنشطتها." },
+      { id: 5, topic: "المعادن والصخور", q: "ما تعريف البلورة؟", opts: ["جسم صلب تترتب فيه الذرات بنمط متكرر", "سائل منصهر في الستار", "صخر ناتج عن الضغط فقط", "غاز متألق"], ans: 0, exp: "البلورة جسم صلب تترتب فيه الذرات بنمط متكرر." },
+      { id: 6, topic: "المعادن والصخور", q: "كيف تنشأ الصخور النارية؟", opts: ["من تبرد الصهارة وتصلبها", "من التراص والسمنتة", "من التجوية فقط", "من تبخر البحار"], ans: 0, exp: "تنشأ الصخور النارية من تبرد الصهارة وتصلبها." },
+      { id: 7, topic: "المعادن والصخور", q: "تُصنّف الصخور الرسوبية بناءً على:", opts: ["طرائق تشكلها", "نسيجها المتورق فقط", "تفاعلات الاندماج", "المدار القطبي"], ans: 0, exp: "تُصنّف الصخور الرسوبية بحسب طرائق تشكلها." },
+      { id: 8, topic: "المعادن والصخور", q: "ما العملية التي تعني تقارب حبيبات الرسوبيات بسبب وزن ما يعلوها؟", opts: ["التراص", "السمنتة", "الانصهار", "التبريد"], ans: 0, exp: "التراص هو تقارب حبيبات الرسوبيات بسبب الضغط الناتج عن وزن الرسوبيات التي تعلوها." },
+      { id: 9, topic: "المعادن والصخور", q: "ما العملية التي تعني ترسّب معادن ذائبة لربط الحبيبات الرسوبية؟", opts: ["السمنتة", "التراص", "التعرية", "التسامي"], ans: 0, exp: "السمنتة هي ترسّب معادن كانت ذائبة في المياه الجوفية بين الحبيبات فتربطها." },
+      { id: 10, topic: "باطن الأرض والنجوم", q: "بماذا يُستعان لدراسة وتصوّر بنية الأرض الداخلية؟", opts: ["الأمواج الزلزالية", "الأشعة السينية فقط", "المدارات القطبية", "النيازك فقط"], ans: 0, exp: "تُستعمل الأمواج الزلزالية في تصوّر بنية الأرض الداخلية." },
+      { id: 11, topic: "باطن الأرض والنجوم", q: "ما البراكين التي تكون قليلة الانحدار وتمتد لمسافات طويلة؟", opts: ["البراكين الدرعية", "البراكين المخروطية فقط", "الصدوع التحويلية", "الأقزام البيضاء"], ans: 0, exp: "البراكين الدرعية قليلة الانحدار وتمتد مسافات طويلة." },
+      { id: 12, topic: "باطن الأرض والنجوم", q: "كيف تتولد الطاقة في باطن النجم؟", opts: ["تفاعلات الاندماج النووي", "الاحتراق الكيميائي", "التراص الحراري", "الجاذبية الأرضية"], ans: 0, exp: "تتولد الطاقة في باطن النجم بواسطة تفاعلات الاندماج النووي." },
+      { id: 13, topic: "باطن الأرض والنجوم", q: "ما المرحلة الأخيرة لنجم متوسط الكتلة مثل الشمس بعد توقفه عن إصدار الضوء؟", opts: ["القزم الأسود", "الثقب الأسود", "السديم الكوكبي", "المدار المتوسط"], ans: 0, exp: "القزم الأسود هو المرحلة الأخيرة لنجم متوسط الكتلة بعد أن يبرد ويتوقف عن إصدار الضوء." },
+      { id: 14, topic: "الأقمار الصناعية والمدارات", q: "أي مدار يُعد مثالًا عليه محطة الفضاء الدولية؟", opts: ["المدار المنخفض", "المدار القطبي", "المدار الأرضي الثابت", "المدار المتوسط"], ans: 0, exp: "محطة الفضاء الدولية تقع في المدار المنخفض (الأقرب لسطح الأرض)." },
+      { id: 15, topic: "الأقمار الصناعية والمدارات", q: "أي مدار يُستخدم لأقمار الملاحة وتحديد المواقع (GPS)؟", opts: ["المدار المتوسط", "المدار المنخفض", "المدار القطبي", "المدار الشمسي"], ans: 0, exp: "أقمار GPS تقع في المدار المتوسط بين المنخفض والثابت." },
+      { id: 16, topic: "الأقمار الصناعية والمدارات", q: "أي مدار يمر فوق القطبين الشمالي والجنوبي لرصد الأرض وتصويرها؟", opts: ["المدار القطبي", "المدار المنخفض", "المدار المتوسط", "المدار الثابت"], ans: 0, exp: "المدار القطبي يمر فوق القطبين الشمالي والجنوبي." },
+      { id: 17, topic: "الأقمار الصناعية والمدارات", q: "أي مدار يبقى فيه القمر الصناعي فوق نفس النقطة على خط الاستواء؟", opts: ["المدار الأرضي الثابت", "المدار المنخفض", "المدار القطبي", "المدار المتوسط"], ans: 0, exp: "القمر في المدار الأرضي الثابت يدور بنفس سرعة دوران الأرض حول محورها." },
+      { id: 18, topic: "علوم الفضاء وفروعها", q: "ما الأداة الأساسية لجمع الضوء من الأجرام السماوية البعيدة؟", opts: ["التلسكوب (المنظار الفلكي)", "السيزموجراف", "البارومتر", "البوصلة"], ans: 0, exp: "التلسكوبات تجمع الضوء والأشعة لدراسة الأجرام السماوية." },
+      { id: 19, topic: "باطن الأرض والنجوم", q: "أي طبقة من الأرض تكون سائلة وتولّد المجال المغناطيسي للأرض؟", opts: ["اللب الخارجي", "اللب الداخلي", "القشرة الأرضية", "الغلاف الصخري"], ans: 0, exp: "اللب الخارجي سائل من الحديد والنيكل وتسبب تياراته تولّد المجال المغناطيسي." },
+      { id: 20, topic: "المعادن والصخور", q: "ما الخاصية التي تصف مقاومة المعدن للخدش؟", opts: ["القساوة", "البريق", "المخدش", "الانفصام"], ans: 0, exp: "القساوة هي مقاومة المعدن للخدش وتُقاس بمقياس موهس." }
+    ];
+
+    const STORAGE_KEY = "earth_space_mastery_v2";
+    let state = loadState();
+    let activeTopic = "الكل";
+    let currentQ = null;
+    let answeredCurrent = false;
+
+    function defaultState() {
+      return { streak: {}, correct: 0, wrong: 0, mistakes: {} };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function renderTopics() {
+      const topics = ["الكل"];
+      BANK.forEach(function (x) {
+        if (topics.indexOf(x.topic) === -1) topics.push(x.topic);
+      });
+      const box = document.getElementById("topicChips");
+      box.innerHTML = "";
+      topics.forEach(function (t) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (t === activeTopic ? " active" : "");
+        btn.textContent = t;
+        btn.addEventListener("click", function () {
+          activeTopic = t;
+          renderTopics();
+          pickQuestion();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function updateStats() {
+      const mastered = BANK.filter(function (q) { return (state.streak[q.id] || 0) >= 2; }).length;
+      const total = state.correct + state.wrong;
+      const acc = total ? Math.round((state.correct / total) * 100) : 0;
+      const pct = Math.round((mastered / BANK.length) * 100);
+      document.getElementById("stMastered").textContent = mastered;
+      document.getElementById("stAnswered").textContent = total;
+      document.getElementById("stAcc").textContent = acc + "%";
+      document.getElementById("stErrors").textContent = Object.keys(state.mistakes).length;
+      document.getElementById("progressBar").style.width = pct + "%";
+    }
+
+    function pickQuestion() {
+      answeredCurrent = false;
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback";
+      fb.textContent = "";
+
+      const pool = BANK.filter(function (q) { return activeTopic === "الكل" || q.topic === activeTopic; });
+      const unmastered = pool.filter(function (q) { return (state.streak[q.id] || 0) < 2; });
+      const candidates = unmastered.length ? unmastered : pool;
+      const mistakePool = candidates.filter(function (q) { return !!state.mistakes[q.id]; });
+      const base = (mistakePool.length && Math.random() < 0.65) ? mistakePool : candidates;
+      const list = shuffle(base);
+      let chosen = list[0];
+      if (currentQ && list.length > 1) {
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].id !== currentQ.id) { chosen = list[i]; break; }
+        }
+      }
+
+      const indexedOpts = chosen.opts.map(function (text, idx) {
+        return { text: text, isCorrect: idx === chosen.ans };
+      });
+      currentQ = { id: chosen.id, topic: chosen.topic, q: chosen.q, exp: chosen.exp, shuffledOpts: shuffle(indexedOpts) };
+
+      document.getElementById("qTopic").textContent = currentQ.topic;
+      const s = state.streak[currentQ.id] || 0;
+      document.getElementById("dot1").className = "dot" + (s >= 1 ? " on" : "");
+      document.getElementById("dot2").className = "dot" + (s >= 2 ? " on" : "");
+      document.getElementById("qText").textContent = currentQ.q;
+
+      const box = document.getElementById("optionsBox");
+      box.innerHTML = "";
+      currentQ.shuffledOpts.forEach(function (opt, i) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.textContent = opt.text;
+        btn.addEventListener("click", function () { answer(i, btn); });
+        box.appendChild(btn);
+      });
+    }
+
+    function answer(idx, btn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const opt = currentQ.shuffledOpts[idx];
+      const fb = document.getElementById("feedbackBox");
+      const allBtns = document.querySelectorAll(".opt");
+      allBtns.forEach(function (b, i) {
+        if (currentQ.shuffledOpts[i].isCorrect) b.classList.add("correct");
+      });
+
+      if (opt.isCorrect) {
+        btn.classList.add("correct");
+        state.correct += 1;
+        state.streak[currentQ.id] = (state.streak[currentQ.id] || 0) + 1;
+        if (state.streak[currentQ.id] >= 2) delete state.mistakes[currentQ.id];
+        fb.className = "feedback show ok";
+        fb.textContent = "إجابة صحيحة! " + currentQ.exp;
+      } else {
+        btn.classList.add("wrong");
+        state.wrong += 1;
+        state.streak[currentQ.id] = 0;
+        state.mistakes[currentQ.id] = true;
+        fb.className = "feedback show err";
+        fb.textContent = "إجابة غير صحيحة. " + currentQ.exp;
+      }
+
+      const s = state.streak[currentQ.id] || 0;
+      document.getElementById("dot1").className = "dot" + (s >= 1 ? " on" : "");
+      document.getElementById("dot2").className = "dot" + (s >= 2 ? " on" : "");
+
+      saveState();
+      updateStats();
+      renderMistakes();
+    }
+
+    function renderMistakes() {
+      const box = document.getElementById("mistakesBox");
+      const ids = Object.keys(state.mistakes).map(Number);
+      if (!ids.length) {
+        box.innerHTML = "<p style='color:var(--muted);margin:0;'>لا توجد أخطاء حالية. ممتاز!</p>";
+        return;
+      }
+      box.innerHTML = ids.map(function (id) {
+        const q = BANK.find(function (item) { return item.id === id; });
+        if (!q) return "";
+        return "<div class='m-item'><div class='q'>" + q.q + "</div><div class='a'>الإجابة الصحيحة: " + q.opts[q.ans] + "</div><div class='e'>" + q.exp + "</div></div>";
+      }).join("");
+    }
+
+    function switchTab(tab) {
+      document.getElementById("viewQuiz").classList.toggle("hidden", tab !== "quiz");
+      document.getElementById("viewMistakes").classList.toggle("hidden", tab !== "mistakes");
+      document.getElementById("viewSettings").classList.toggle("hidden", tab !== "settings");
+      document.getElementById("navQuiz").classList.toggle("active", tab === "quiz");
+      document.getElementById("navMistakes").classList.toggle("active", tab === "mistakes");
+      document.getElementById("navSettings").classList.toggle("active", tab === "settings");
+    }
+
+    function resetProgress() {
+      state = defaultState();
+      saveState();
+      updateStats();
+      renderMistakes();
+      pickQuestion();
+      switchTab("quiz");
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", pickQuestion);
+    document.getElementById("resetBtn").addEventListener("click", resetProgress);
+    document.getElementById("navQuiz").addEventListener("click", function () { switchTab("quiz"); });
+    document.getElementById("navMistakes").addEventListener("click", function () { switchTab("mistakes"); });
+    document.getElementById("navSettings").addEventListener("click", function () { switchTab("settings"); });
+
+    renderTopics();
+    updateStats();
+    renderMistakes();
+    pickQuestion();
+  </script>
+</body>
+</html>
